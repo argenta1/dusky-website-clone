@@ -1,0 +1,95 @@
+{
+ "insights-phone": {
+  "base": "https://framerusercontent.com/images/J9kYOKzikX8AcFMBDJX8t95Sqy8.png?scale-down-to=561&width=516&height=1122",
+  "overrides": {}
+ },
+ "session-phone": {
+  "base": "https://framerusercontent.com/images/Y93KZATcnxIeBqlDDqL90uri4.png?scale-down-to=561&width=516&height=1122",
+  "overrides": {}
+ },
+ "today-phone-hero": {
+  "base": "https://framerusercontent.com/images/plptcAPfAQjze8MUbo1erptLQQ.png?scale-down-to=648&width=596&height=1296",
+  "overrides": {}
+ },
+ "tile-plan": {
+  "base": "https://framerusercontent.com/images/igOzR97B48gWr48j92knxQ0pmaI.png?scale-down-to=380&width=618&height=760",
+  "overrides": {
+   "KBMIrBUnw": "https://framerusercontent.com/images/TGUSU7r01KQ2CNEtlNbyQPFK8E.png?scale-down-to=380&width=700&height=760",
+   "V0RW9GPyb": "https://framerusercontent.com/images/r1KOpYSWO6aTAfzHHkHoi0tGtxo.png?scale-down-to=380&width=714&height=760"
+  }
+ },
+ "tile-focus": {
+  "base": "https://framerusercontent.com/images/OCtHenArg2mBxToWNn3kiG75xys.png?scale-down-to=380&width=620&height=760",
+  "overrides": {
+   "KBMIrBUnw": "https://framerusercontent.com/images/L0H9X0TIzkgVcD7o7Dkw7L1C7nE.png?scale-down-to=380&width=700&height=760",
+   "V0RW9GPyb": "https://framerusercontent.com/images/2xrP40yUWKF7NKkEBybrsd96D1s.png?scale-down-to=380&width=714&height=760"
+  }
+ },
+ "tile-habits": {
+  "base": "https://framerusercontent.com/images/HIq7oCOfDePWIphH5TAf2DQt9gE.png?scale-down-to=380&width=618&height=760",
+  "overrides": {
+   "KBMIrBUnw": "https://framerusercontent.com/images/ElkzY9PbdNcZ1z4YwAWmWPQU6I.png?scale-down-to=380&width=700&height=760",
+   "V0RW9GPyb": "https://framerusercontent.com/images/gPori7p7QvetINbdXUDRmrIU4.png?scale-down-to=400&width=714&height=800"
+  }
+ },
+ "tile-shield": {
+  "base": "https://framerusercontent.com/images/8oNvLIPU3wlFg8xZOgA29PH47M.png?scale-down-to=553&width=1106&height=800",
+  "overrides": {
+   "KBMIrBUnw": "https://framerusercontent.com/images/20qvIfQ3jU5YF3kL0q6BpTZCzA.png?scale-down-to=400&width=700&height=800",
+   "V0RW9GPyb": "https://framerusercontent.com/images/iwh3Ur1mfV1lz42NjmA2aSQs.png?scale-down-to=400&width=714&height=800"
+  }
+ },
+ "tile-sleep": {
+  "base": "https://framerusercontent.com/images/Fs9Ao5Ivi558PPbbkTOqmYLkkgA.png?scale-down-to=400&width=782&height=800",
+  "overrides": {
+   "KBMIrBUnw": "https://framerusercontent.com/images/VASz1cLntPjdfKknrQTVJEi7o.png?scale-down-to=400&width=700&height=800",
+   "V0RW9GPyb": "https://framerusercontent.com/images/rYJUhijskLnDvfmbiqwTDeGwW0.png?scale-down-to=730&width=1460&height=482"
+  }
+ },
+ "row-visual": {
+  "base": "https://framerusercontent.com/images/OAcj1KSGWQoBnRtYQOuWK5tdZvo.png?scale-down-to=440&width=880&height=778",
+  "overrides": {
+   "KBMIrBUnw": "https://framerusercontent.com/images/eeABwjNYEvUk5SUrSpAJqSBKvk.png?scale-down-to=350&width=700&height=620",
+   "V0RW9GPyb": "https://framerusercontent.com/images/O2hxOz2a2WafpSiXdaEsCKO9E4.png?scale-down-to=730&width=1460&height=1290"
+  }
+ },
+ "title-visual": {
+  "base": "https://framerusercontent.com/images/0OkZW20V95mPxDySxulkus52uis.png?scale-down-to=440&width=880&height=778",
+  "overrides": {
+   "KBMIrBUnw": "https://framerusercontent.com/images/Cgm6yRq3RoGjUWaFsdUehKqg2eY.png?scale-down-to=350&width=700&height=620",
+   "V0RW9GPyb": "https://framerusercontent.com/images/X8s4hOD1CZwg9UCh7SpGC7bjajs.png?scale-down-to=730&width=1460&height=1290"
+  }
+ },
+ "plan-free": {
+  "base": "https://framerusercontent.com/images/h83KazrZU1Wy1b4i6VYcaLrP2DA.png?scale-down-to=472&width=618&height=944",
+  "overrides": {
+   "KBMIrBUnw": "https://framerusercontent.com/images/8gU615KP0t3ubRqUvBNamtxbfE.png?scale-down-to=417&width=700&height=834",
+   "V0RW9GPyb": "https://framerusercontent.com/images/1QORRuunnbEPHFkyQSWM6qqLr9g.png?scale-down-to=472&width=714&height=944"
+  }
+ },
+ "plan-pro": {
+  "base": "https://framerusercontent.com/images/hBM6sAuYG4NidolVIHc4wMnpWk.png?scale-down-to=472&width=620&height=944",
+  "overrides": {
+   "KBMIrBUnw": "https://framerusercontent.com/images/4SThgmlfA9BiKXgtkYdqWdxWpCA.png?scale-down-to=448&width=700&height=896",
+   "V0RW9GPyb": "https://framerusercontent.com/images/PkjcFXKWYTQzgPDddlOCzCzWgLM.png?scale-down-to=472&width=714&height=944"
+  }
+ },
+ "plan-lifetime": {
+  "base": "https://framerusercontent.com/images/XpzfwK1Zo2tFrqBIGWkNZMKAu0g.png?scale-down-to=472&width=618&height=944",
+  "overrides": {
+   "KBMIrBUnw": "https://framerusercontent.com/images/k1EvmKgKc27IBYuvTh0wIWSwQM.png?scale-down-to=385&width=700&height=770",
+   "V0RW9GPyb": "https://framerusercontent.com/images/ZLw3h77BT5To04DgFYpwNjrujM.png?scale-down-to=730&width=1460&height=542"
+  }
+ },
+ "cta-card": {
+  "base": "https://framerusercontent.com/images/tGX0ZeEr4lhyAtj3k9c0H78jODg.png?scale-down-to=960&width=1920&height=1200",
+  "overrides": {
+   "KBMIrBUnw": "https://framerusercontent.com/images/H0v3lU3S83qTBPKk5BfM41VNI.png?scale-down-to=775&width=700&height=1550",
+   "V0RW9GPyb": "https://framerusercontent.com/images/tRIewSYzojVVOgGfcSuRkHUw.png?scale-down-to=818&width=1460&height=1636"
+  }
+ },
+ "cta-phone": {
+  "base": "https://framerusercontent.com/images/plptcAPfAQjze8MUbo1erptLQQ.png?scale-down-to=648&width=596&height=1296",
+  "overrides": {}
+ }
+}
