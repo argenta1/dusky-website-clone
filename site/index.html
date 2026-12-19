@@ -718,22 +718,24 @@
     var cv = sec.querySelector('canvas'), ctx = cv.getContext('2d', { alpha: true });
     ctx.imageSmoothingQuality = 'high';
     var caps = [].slice.call(sec.querySelectorAll('.scrolly-cap')), pin = sec.querySelector('.scrolly-pin');
-    var N = 120, sets = {}, kind = null, shown = -1, target = 0, cur = 0, raf = 0;
+    // 180 frames on wide screens; phones take every second one (90) to stay light.
+    var TOTAL = 180, N = 180, sets = {}, kind = null, target = 0, cur = 0, raf = 0;
+    function stepOf(k) { return k === 'tall' ? 2 : 1; }
     function pick() { return innerWidth / innerHeight < 0.9 ? 'tall' : 'wide'; }
     function load(k) {
       if (sets[k]) return sets[k];
-      var list = sets[k] = new Array(N);
-      function get(i) { var im = new Image(); im.decoding = 'async'; im.src = 'assets/img/scroll/' + k + '/' + String(i).padStart(3, '0') + '.webp';
-        im.onload = function () { if (k === kind && Math.abs(i - Math.round(cur)) < 2) { draw.key = ''; draw(); } }; list[i] = im; }
-      get(0); get(N - 1); // ends first, then coarse-to-fine so scrubbing works before everything lands
-      setTimeout(function () { [8, 4, 2, 1].forEach(function (st) { for (var i = 0; i < N; i += st) if (!list[i]) get(i); }); }, 60);
+      var st = stepOf(k), M = TOTAL / st, list = sets[k] = new Array(M);
+      function get(i) { var im = new Image(); im.decoding = 'async'; im.src = 'assets/img/scroll/' + k + '/' + String(i * st).padStart(3, '0') + '.webp';
+        im.onload = function () { if (k === kind && Math.abs(i - Math.round(cur)) < 2) { draw.last = null; draw(); } }; list[i] = im; }
+      get(0); get(M - 1); // ends first, then coarse-to-fine so scrubbing works before everything lands
+      setTimeout(function () { [8, 4, 2, 1].forEach(function (g) { for (var i = 0; i < M; i += g) if (!list[i]) get(i); }); }, 60);
       return list;
     }
     function size() {
       var dpr = Math.min(devicePixelRatio || 1, 2), w = cv.clientWidth, h = cv.clientHeight;
       cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
-      var k = pick(); if (k !== kind) { kind = k; load(k); }
-      draw.key = ''; draw();
+      var k = pick(); if (k !== kind) { var was = N; kind = k; N = TOTAL / stepOf(k); cur = cur * (N - 1) / Math.max(1, was - 1); load(k); }
+      draw.last = null; draw();
     }
     function frame(i) { // nearest loaded frame
       var list = sets[kind];
@@ -741,23 +743,16 @@
         if (a && a.complete && a.naturalWidth) return a; if (b && b.complete && b.naturalWidth) return b; }
       return null;
     }
-    function place(im, alpha) {
+    function draw() {
+      // One real frame, drawn once at full opacity: no blending, so nothing is re-quantised.
+      var i = Math.max(0, Math.min(N - 1, Math.round(cur)));
+      var im = frame(i); if (!im) return;
+      if (im === draw.last && cv.width === draw.w && cv.height === draw.h) return;
       var W = cv.width, H = cv.height, s = Math.max(W / im.naturalWidth, H / im.naturalHeight);
       var w = im.naturalWidth * s, h = im.naturalHeight * s;
-      ctx.globalAlpha = alpha; ctx.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
-    }
-    function draw() {
-      // Blend the two frames either side of the scroll position, so motion is continuous between frames.
-      var c = Math.max(0, Math.min(N - 1, cur)), i = Math.floor(c), f = c - i;
-      var a = frame(i), b = f > 0.001 ? frame(Math.min(N - 1, i + 1)) : null;
-      if (!a) return;
-      var key = i + ':' + f.toFixed(3) + ':' + a.src + ':' + (b ? b.src : '');
-      if (key === draw.key) return; draw.key = key;
-      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
-      ctx.imageSmoothingQuality = 'high';
-      if (b && b !== a) { ctx.globalCompositeOperation = 'lighter'; place(a, 1 - f); place(b, f); }
-      else { ctx.globalCompositeOperation = 'source-over'; place(a, 1); }
-      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+      ctx.clearRect(0, 0, W, H); ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
+      draw.last = im; draw.w = W; draw.h = H;
     }
     function progress() {
       var r = sec.getBoundingClientRect(), run = sec.offsetHeight - innerHeight;
