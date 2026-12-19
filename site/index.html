@@ -136,7 +136,7 @@
 
   /* Scroll hero — an AwesomePost camera move, scrubbed by scroll (frames in assets/img/scroll) */
   .hero > .wrap:first-child { position: relative; z-index: 2; }
-  .scrolly { position: relative; z-index: 1; height: 340vh; margin-top: -150px; }
+  .scrolly { position: relative; z-index: 1; height: 540vh; margin-top: -150px; }
   .scrolly-pin {
     position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden;
     -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 13%, #000 87%, transparent 100%), linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%);
@@ -355,7 +355,7 @@
     .slot-left, .slot-right { display: none; }
     .slot-center { width: min(280px, 78vw); margin: 0; }
     .hero-phones { min-height: 0; }
-    .scrolly { height: 300vh; margin-top: -90px; }
+    .scrolly { height: 460vh; margin-top: -90px; }
     .scrolly-caps { bottom: 14vh; }
     .scrolly-pin::after { background: radial-gradient(ellipse 80% 60% at 50% 78%, rgba(4, 11, 11, .9) 0, rgba(4, 11, 11, .6) 45%, rgba(4, 11, 11, 0) 100%); }
     .stats { gap: 28px; }
@@ -724,7 +724,7 @@
       if (sets[k]) return sets[k];
       var list = sets[k] = new Array(N);
       function get(i) { var im = new Image(); im.decoding = 'async'; im.src = 'assets/img/scroll/' + k + '/' + String(i).padStart(3, '0') + '.webp';
-        im.onload = function () { if (k === kind && Math.abs(i - Math.round(cur)) < 2) { shown = -1; draw(); } }; list[i] = im; }
+        im.onload = function () { if (k === kind && Math.abs(i - Math.round(cur)) < 2) { draw.key = ''; draw(); } }; list[i] = im; }
       get(0); get(N - 1); // ends first, then coarse-to-fine so scrubbing works before everything lands
       setTimeout(function () { [8, 4, 2, 1].forEach(function (st) { for (var i = 0; i < N; i += st) if (!list[i]) get(i); }); }, 60);
       return list;
@@ -733,7 +733,7 @@
       var dpr = Math.min(devicePixelRatio || 1, 2), w = cv.clientWidth, h = cv.clientHeight;
       cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
       var k = pick(); if (k !== kind) { kind = k; load(k); }
-      shown = -1; draw();
+      draw.key = ''; draw();
     }
     function frame(i) { // nearest loaded frame
       var list = sets[kind];
@@ -741,22 +741,36 @@
         if (a && a.complete && a.naturalWidth) return a; if (b && b.complete && b.naturalWidth) return b; }
       return null;
     }
-    function draw() {
-      var i = Math.max(0, Math.min(N - 1, Math.round(cur)));
-      var im = frame(i); if (!im || (i === shown && im === draw.last)) return;
+    function place(im, alpha) {
       var W = cv.width, H = cv.height, s = Math.max(W / im.naturalWidth, H / im.naturalHeight);
       var w = im.naturalWidth * s, h = im.naturalHeight * s;
-      ctx.clearRect(0, 0, W, H); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(im, (W - w) / 2, (H - h) / 2, w, h); shown = i; draw.last = im;
+      ctx.globalAlpha = alpha; ctx.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
+    }
+    function draw() {
+      // Blend the two frames either side of the scroll position, so motion is continuous between frames.
+      var c = Math.max(0, Math.min(N - 1, cur)), i = Math.floor(c), f = c - i;
+      var a = frame(i), b = f > 0.001 ? frame(Math.min(N - 1, i + 1)) : null;
+      if (!a) return;
+      var key = i + ':' + f.toFixed(3) + ':' + a.src + ':' + (b ? b.src : '');
+      if (key === draw.key) return; draw.key = key;
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+      ctx.imageSmoothingQuality = 'high';
+      if (b && b !== a) { ctx.globalCompositeOperation = 'lighter'; place(a, 1 - f); place(b, f); }
+      else { ctx.globalCompositeOperation = 'source-over'; place(a, 1); }
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
     }
     function progress() {
       var r = sec.getBoundingClientRect(), run = sec.offsetHeight - innerHeight;
       return Math.max(0, Math.min(1, -r.top / run));
     }
-    function tick() {
-      cur += (target - cur) * 0.18;
-      if (Math.abs(target - cur) < 0.02) cur = target;
+    var last = 0;
+    function tick(t) {
+      // Frame-rate independent glide: the image eases after the scroll instead of snapping to it.
+      var dt = last ? Math.min(64, t - last) : 16.7; last = t;
+      cur += (target - cur) * (1 - Math.pow(1 - 0.075, dt / 16.7));
+      if (Math.abs(target - cur) < 0.003) cur = target;
       draw();
-      raf = cur !== target ? requestAnimationFrame(tick) : 0;
+      if (cur !== target) raf = requestAnimationFrame(tick); else { raf = 0; last = 0; }
     }
     function onScroll() {
       var p = progress(); target = p * (N - 1);
