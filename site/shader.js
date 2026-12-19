@@ -147,26 +147,23 @@ void main() {
   // the waves stay subtle. Structure per Dusky original: [deep base, glow, dark, base].
   const FOREST = ['rgb(4, 11, 11)', 'rgb(46, 125, 91)', 'rgb(11, 42, 36)', 'rgb(4, 11, 11)'];
 
-  // Order matches DOM order of the 11 [data-shader] elements.
+  // Order matches DOM order of the 8 [data-shader] elements (hero slot glows removed —
+  // the hero phones float free; only tiles and the CTA card keep a shader glow).
   const CONFIGS = [
-    { colors: FOREST, seed: 22, speed: 0.15 },  // #1 Hero — phone left
-    { colors: FOREST, seed: 40, speed: 0.15 },  // #2 Hero — phone center
-    { colors: FOREST, seed: 12, speed: 0.15 },  // #3 Hero — phone right
-    { colors: FOREST, seed: 44, speed: 0.12 },  // #4 Tile — One tap
-    { colors: FOREST, seed: 18, speed: 0.12 },  // #5 Tile — Follow up
-    { colors: FOREST, seed: 55, speed: 0.12 },  // #6 Tile — On a date
-    { colors: FOREST, seed: 40, speed: 0.12 },  // #7 Tile — Say it once
-    { colors: FOREST, seed: 70, speed: 0.12 },  // #8 Tile — Your week
-    { colors: FOREST, seed: 22, speed: 0.12 },  // #9 Tile — Share
-    { colors: FOREST, seed: 62, speed: 0.12 },  // #10 Tile — Privacy
-    { colors: FOREST, seed: 78, speed: 0.15 },  // #11 CTA — card
+    { colors: FOREST, seed: 44, speed: 0.12 },  // #1 Tile — One tap
+    { colors: FOREST, seed: 18, speed: 0.12 },  // #2 Tile — Follow up
+    { colors: FOREST, seed: 55, speed: 0.12 },  // #3 Tile — On a date
+    { colors: FOREST, seed: 40, speed: 0.12 },  // #4 Tile — Say it once
+    { colors: FOREST, seed: 70, speed: 0.12 },  // #5 Tile — Your week
+    { colors: FOREST, seed: 22, speed: 0.12 },  // #6 Tile — Share
+    { colors: FOREST, seed: 62, speed: 0.12 },  // #7 Tile — Privacy
+    { colors: FOREST, seed: 78, speed: 0.15 },  // #8 CTA — card
   ];
 
   // Off-screen placeholder names (kept for reference; the engine shows nothing
   // while a shader is off-screen, matching the hydrated Framer behavior).
   const FALLBACKS = [
-    'hero-phone-left', 'hero-phone-center', 'hero-phone-right', 'tile-tap', 'tile-chase',
-    'tile-date', 'tile-wizard', 'tile-week', 'tile-share', 'tile-privacy', 'cta-card',
+    'tile-tap', 'tile-chase', 'tile-date', 'tile-wizard', 'tile-week', 'tile-share', 'tile-privacy', 'cta-card',
   ];
 
   const COMMON = {
