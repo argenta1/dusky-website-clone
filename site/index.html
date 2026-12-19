@@ -134,6 +134,22 @@
   .slot-left .phone { transform: rotate(-4deg) translateY(14px); }
   .slot-right .phone { transform: rotate(4deg) translateY(14px); }
 
+  /* 3D phones (phone3d.js). The flat phones above stay as the fallback. */
+  .hero-3d {
+    position: absolute; top: -30px; left: 50%; transform: translateX(-50%);
+    width: min(1180px, 100vw); height: calc(100% + 60px);
+    opacity: 0; transition: opacity 0.9s ease; pointer-events: none; z-index: 1;
+  }
+  .hero-phones.is-3d { height: 620px; }
+  .hero-phones.is-3d .hero-3d { opacity: 1; }
+  .hero-phones.is-3d .phone-slot { display: none; }
+  .hero-phones.is-3d::after {
+    content: ''; position: absolute; left: 50%; bottom: -20px; width: 520px; max-width: 90vw; height: 90px;
+    transform: translateX(-50%);
+    background: radial-gradient(closest-side, rgba(28, 95, 81, 0.5), rgba(28, 95, 81, 0));
+    filter: blur(16px); pointer-events: none;
+  }
+
   /* Stats strip */
   .stats {
     border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline);
@@ -327,6 +343,7 @@
     .slot-left, .slot-right { display: none; }
     .slot-center { width: min(280px, 78vw); margin: 0; }
     .hero-phones { min-height: 0; }
+    .hero-phones.is-3d { height: 500px; }
     .stats { gap: 28px; }
     .bento { grid-template-columns: 1fr; }
     .tile-wide { grid-column: span 1; }
@@ -687,6 +704,7 @@
 </footer>
 
 <script src="shader.js"></script>
+<script type="module" src="phone3d.js"></script>
 <script src="faq.js"></script>
 <script>
   // Tile videos play by themselves: start in view, pause out of view.
