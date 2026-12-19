@@ -148,8 +148,8 @@
     position: absolute; inset: 0; width: 100%; height: 100%; display: block;
   }
   .scrolly-pin::after {
-    content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 46%; pointer-events: none;
-    background: linear-gradient(to top, rgba(4, 11, 11, .94) 0, rgba(4, 11, 11, .72) 38%, rgba(4, 11, 11, 0) 100%);
+    content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 52%; pointer-events: none;
+    background: radial-gradient(ellipse 46% 62% at 50% 78%, rgba(4, 11, 11, .9) 0, rgba(4, 11, 11, .62) 45%, rgba(4, 11, 11, 0) 100%);
     opacity: 0; transition: opacity .5s ease;
   }
   .scrolly-pin.capped::after { opacity: 1; }
@@ -357,6 +357,7 @@
     .hero-phones { min-height: 0; }
     .scrolly { height: 300vh; margin-top: -90px; }
     .scrolly-caps { bottom: 14vh; }
+    .scrolly-pin::after { background: radial-gradient(ellipse 80% 60% at 50% 78%, rgba(4, 11, 11, .9) 0, rgba(4, 11, 11, .6) 45%, rgba(4, 11, 11, 0) 100%); }
     .stats { gap: 28px; }
     .bento { grid-template-columns: 1fr; }
     .tile-wide { grid-column: span 1; }
@@ -714,7 +715,8 @@
   // Scroll hero: draws frame N of an AwesomePost camera move as the section scrolls past.
   (function () {
     var sec = document.querySelector('.scrolly'); if (!sec) return;
-    var cv = sec.querySelector('canvas'), ctx = cv.getContext('2d');
+    var cv = sec.querySelector('canvas'), ctx = cv.getContext('2d', { alpha: true });
+    ctx.imageSmoothingQuality = 'high';
     var caps = [].slice.call(sec.querySelectorAll('.scrolly-cap')), pin = sec.querySelector('.scrolly-pin');
     var N = 120, sets = {}, kind = null, shown = -1, target = 0, cur = 0, raf = 0;
     function pick() { return innerWidth / innerHeight < 0.9 ? 'tall' : 'wide'; }
@@ -723,8 +725,8 @@
       var list = sets[k] = new Array(N);
       function get(i) { var im = new Image(); im.decoding = 'async'; im.src = 'assets/img/scroll/' + k + '/' + String(i).padStart(3, '0') + '.webp';
         im.onload = function () { if (k === kind && Math.abs(i - Math.round(cur)) < 2) { shown = -1; draw(); } }; list[i] = im; }
-      get(0); // first frame now, the rest in order
-      setTimeout(function () { for (var i = 1; i < N; i++) get(i); }, 60);
+      get(0); get(N - 1); // ends first, then coarse-to-fine so scrubbing works before everything lands
+      setTimeout(function () { [8, 4, 2, 1].forEach(function (st) { for (var i = 0; i < N; i += st) if (!list[i]) get(i); }); }, 60);
       return list;
     }
     function size() {
@@ -744,7 +746,7 @@
       var im = frame(i); if (!im || (i === shown && im === draw.last)) return;
       var W = cv.width, H = cv.height, s = Math.max(W / im.naturalWidth, H / im.naturalHeight);
       var w = im.naturalWidth * s, h = im.naturalHeight * s;
-      ctx.drawImage(im, (W - w) / 2, (H - h) / 2, w, h); shown = i; draw.last = im;
+      ctx.clearRect(0, 0, W, H); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(im, (W - w) / 2, (H - h) / 2, w, h); shown = i; draw.last = im;
     }
     function progress() {
       var r = sec.getBoundingClientRect(), run = sec.offsetHeight - innerHeight;
