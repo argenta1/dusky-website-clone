@@ -1,6 +1,6 @@
 // Tallied — WebGL "Wave Gradient" shader port (Framer component, GLSL ES 3.0)
 // Renders each [data-shader] element as an animated canvas.
-// Engine unchanged from the Dusky clone; palette + configs re-skinned to the Tallied brand.
+// Engine unchanged from the Dusky clone; palette re-skinned to the app's forest theme.
 (() => {
   'use strict';
 
@@ -142,26 +142,24 @@ void main() {
 `;
 
   // Per-instance configs, in DOM order of [data-shader] elements.
-  // Tallied brand palette — warm near-black grounds with amber/peach glows.
-  // Structure per Dusky original: [deep base, glow, dark, base].
-  const EMBER = ['rgb(15, 13, 11)', 'rgb(200, 152, 110)', 'rgb(20, 17, 14)', 'rgb(15, 13, 11)'];
-  const SAND  = ['rgb(17, 15, 12)', 'rgb(214, 170, 130)', 'rgb(22, 19, 16)', 'rgb(17, 15, 12)'];
-  const CLAY  = ['rgb(18, 14, 12)', 'rgb(180, 115, 80)', 'rgb(23, 18, 15)', 'rgb(18, 14, 12)'];
-  const UMBER = ['rgb(16, 13, 11)', 'rgb(160, 112, 76)', 'rgb(21, 17, 14)', 'rgb(16, 13, 11)'];
+  // FOREST palette (frost-glass spec): page base #040B0B, deep green #0B2A24,
+  // glow slot #2E7D5B — #1C5F51 lifted toward the app accent #6CCB5F, kept dark so
+  // the waves stay subtle. Structure per Dusky original: [deep base, glow, dark, base].
+  const FOREST = ['rgb(4, 11, 11)', 'rgb(46, 125, 91)', 'rgb(11, 42, 36)', 'rgb(4, 11, 11)'];
 
-  // Order matches DOM order of the 10 [data-shader] elements.
+  // Order matches DOM order of the 11 [data-shader] elements.
   const CONFIGS = [
-    { colors: SAND,  seed: 22, speed: 0.15 },  // #1 Hero — phone left
-    { colors: EMBER, seed: 40, speed: 0.15 },  // #2 Hero — phone center
-    { colors: CLAY,  seed: 12, speed: 0.15 },  // #3 Hero — phone right
-    { colors: EMBER, seed: 44, speed: 0.12 },  // #4 Tile — One tap
-    { colors: SAND,  seed: 18, speed: 0.12 },  // #5 Tile — Follow up
-    { colors: UMBER, seed: 55, speed: 0.12 },  // #6 Tile — On a date
-    { colors: CLAY,  seed: 40, speed: 0.12 },  // #7 Tile — Say it once
-    { colors: EMBER, seed: 70, speed: 0.12 },  // #8 Tile — Your week
-    { colors: SAND,  seed: 22, speed: 0.12 },  // #9 Tile — Share
-    { colors: UMBER, seed: 62, speed: 0.12 },  // #10 Tile — Privacy
-    { colors: EMBER, seed: 78, speed: 0.15 },  // #11 CTA — card
+    { colors: FOREST, seed: 22, speed: 0.15 },  // #1 Hero — phone left
+    { colors: FOREST, seed: 40, speed: 0.15 },  // #2 Hero — phone center
+    { colors: FOREST, seed: 12, speed: 0.15 },  // #3 Hero — phone right
+    { colors: FOREST, seed: 44, speed: 0.12 },  // #4 Tile — One tap
+    { colors: FOREST, seed: 18, speed: 0.12 },  // #5 Tile — Follow up
+    { colors: FOREST, seed: 55, speed: 0.12 },  // #6 Tile — On a date
+    { colors: FOREST, seed: 40, speed: 0.12 },  // #7 Tile — Say it once
+    { colors: FOREST, seed: 70, speed: 0.12 },  // #8 Tile — Your week
+    { colors: FOREST, seed: 22, speed: 0.12 },  // #9 Tile — Share
+    { colors: FOREST, seed: 62, speed: 0.12 },  // #10 Tile — Privacy
+    { colors: FOREST, seed: 78, speed: 0.15 },  // #11 CTA — card
   ];
 
   // Off-screen placeholder names (kept for reference; the engine shows nothing
