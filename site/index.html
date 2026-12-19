@@ -134,20 +134,14 @@
   .slot-left .phone { transform: rotate(-4deg) translateY(14px); }
   .slot-right .phone { transform: rotate(4deg) translateY(14px); }
 
-  /* 3D phones (phone3d.js). The flat phones above stay as the fallback. */
-  .hero-3d {
-    position: absolute; top: -30px; left: 50%; transform: translateX(-50%);
-    width: min(1180px, 100vw); height: calc(100% + 60px);
-    opacity: 0; transition: opacity 0.9s ease; pointer-events: none; z-index: 1;
-  }
-  .hero-phones.is-3d { height: 620px; }
-  .hero-phones.is-3d .hero-3d { opacity: 1; }
-  .hero-phones.is-3d .phone-slot { display: none; }
-  .hero-phones.is-3d::after {
-    content: ''; position: absolute; left: 50%; bottom: -20px; width: 520px; max-width: 90vw; height: 90px;
+  /* Hero phone — AwesomePost render, transparent HEVC/WebM, loops a slow twist */
+  .hero-twist-wrap { position: relative; flex: none; width: min(600px, 100%); margin: -30px auto 0; aspect-ratio: 1; }
+  .hero-twist-wrap video, .hero-twist-wrap img { position: relative; z-index: 1; width: 100%; height: 100%; display: block; }
+  .hero-twist-wrap::after {
+    content: ''; position: absolute; left: 50%; bottom: 4%; width: 70%; height: 90px;
     transform: translateX(-50%);
-    background: radial-gradient(closest-side, rgba(28, 95, 81, 0.5), rgba(28, 95, 81, 0));
-    filter: blur(16px); pointer-events: none;
+    background: radial-gradient(closest-side, rgba(28, 95, 81, 0.55), rgba(28, 95, 81, 0));
+    filter: blur(18px); pointer-events: none;
   }
 
   /* Stats strip */
@@ -343,7 +337,7 @@
     .slot-left, .slot-right { display: none; }
     .slot-center { width: min(280px, 78vw); margin: 0; }
     .hero-phones { min-height: 0; }
-    .hero-phones.is-3d { height: 500px; }
+    .hero-twist-wrap { width: min(440px, 100vw); margin-top: -10px; }
     .stats { gap: 28px; }
     .bento { grid-template-columns: 1fr; }
     .tile-wide { grid-column: span 1; }
@@ -406,23 +400,8 @@
       <p class="hero-trust">Free while in preview &nbsp;·&nbsp; No account &nbsp;·&nbsp; No ads &nbsp;·&nbsp; Your records stay yours</p>
 
       <div class="hero-phones">
-        <div class="phone-slot slot-left">
-          <div class="phone">
-            <div class="screen"><img src="assets/img/app/tracker.png?v=2" alt="Tallied tracker screen — Workout today? with the week and the last 14 days" width="603" height="1311" loading="eager"></div>
-            <div class="island" aria-hidden="true"></div>
-          </div>
-        </div>
-        <div class="phone-slot slot-center">
-          <div class="phone">
-            <div class="screen"><img src="assets/img/app/today.png?v=2" alt="Tallied Today screen — 4 of 9 answered, the week and who still owes an answer" width="603" height="1311" loading="eager"></div>
-            <div class="island" aria-hidden="true"></div>
-          </div>
-        </div>
-        <div class="phone-slot slot-right">
-          <div class="phone">
-            <div class="screen"><img src="assets/img/app/activity.png?v=2" alt="Tallied Activity screen — the household&rsquo;s answers by day" width="603" height="1311" loading="eager"></div>
-            <div class="island" aria-hidden="true"></div>
-          </div>
+        <div class="hero-twist-wrap">
+          <video class="hero-twist" muted loop playsinline autoplay preload="auto" poster="assets/img/hero/hero-twist-poster.png" width="1080" height="1080" aria-label="The Tallied Today screen on an iPhone, slowly turning"></video>
         </div>
       </div>
 
@@ -704,7 +683,17 @@
 </footer>
 
 <script src="shader.js"></script>
-<script type="module" src="phone3d.js"></script>
+<script>
+  // Safari (and every iOS browser) plays the HEVC file with its transparency;
+  // the others get WebM, which carries transparency there.
+  (function () {
+    var v = document.querySelector('.hero-twist'); if (!v) return;
+    var apple = /Apple/.test(navigator.vendor || '');
+    v.src = 'assets/img/hero/hero-twist.' + (apple ? 'mov' : 'webm');
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { v.removeAttribute('autoplay'); v.pause(); }
+    else { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+  })();
+</script>
 <script src="faq.js"></script>
 <script>
   // Tile videos play by themselves: start in view, pause out of view.
