@@ -134,15 +134,33 @@
   .slot-left .phone { transform: rotate(-4deg) translateY(14px); }
   .slot-right .phone { transform: rotate(4deg) translateY(14px); }
 
-  /* Hero phone — AwesomePost render, transparent HEVC/WebM, loops a slow twist */
-  .hero-twist-wrap { position: relative; flex: none; width: min(600px, 100%); margin: -30px auto 0; aspect-ratio: 1; }
-  .hero-twist-wrap video, .hero-twist-wrap img { position: relative; z-index: 1; width: 100%; height: 100%; display: block; }
-  .hero-twist-wrap::after {
-    content: ''; position: absolute; left: 50%; bottom: 4%; width: 70%; height: 90px;
-    transform: translateX(-50%);
-    background: radial-gradient(closest-side, rgba(28, 95, 81, 0.55), rgba(28, 95, 81, 0));
-    filter: blur(18px); pointer-events: none;
+  /* Scroll hero — an AwesomePost camera move, scrubbed by scroll (frames in assets/img/scroll) */
+  .hero > .wrap:first-child { position: relative; z-index: 2; }
+  .scrolly { position: relative; z-index: 1; height: 340vh; margin-top: -150px; }
+  .scrolly-pin {
+    position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 13%, #000 87%, transparent 100%), linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%);
+    -webkit-mask-composite: source-in;
+            mask-image: linear-gradient(to bottom, transparent 0, #000 13%, #000 87%, transparent 100%), linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%);
+            mask-composite: intersect;
   }
+  .scrolly canvas {
+    position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+  }
+  .scrolly-pin::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 46%; pointer-events: none;
+    background: linear-gradient(to top, rgba(4, 11, 11, .94) 0, rgba(4, 11, 11, .72) 38%, rgba(4, 11, 11, 0) 100%);
+    opacity: 0; transition: opacity .5s ease;
+  }
+  .scrolly-pin.capped::after { opacity: 1; }
+  .scrolly-caps { position: absolute; left: 0; right: 0; bottom: 15vh; pointer-events: none; z-index: 1; }
+  .scrolly-cap {
+    position: absolute; left: 50%; bottom: 0; width: min(560px, 88vw); transform: translate(-50%, 16px);
+    text-align: center; opacity: 0; transition: opacity .5s ease, transform .5s ease;
+  }
+  .scrolly-cap.on { opacity: 1; transform: translate(-50%, 0); }
+  .scrolly-cap h3 { font-size: clamp(26px, 3.4vw, 40px); font-weight: 400; letter-spacing: -0.01em; line-height: 1.15; margin: 0 0 10px; text-shadow: 0 2px 24px rgba(4, 11, 11, .9); }
+  .scrolly-cap p { font-size: 16.5px; color: var(--ink-dim); margin: 0; text-shadow: 0 2px 18px rgba(4, 11, 11, .95); }
 
   /* Stats strip */
   .stats {
@@ -337,7 +355,8 @@
     .slot-left, .slot-right { display: none; }
     .slot-center { width: min(280px, 78vw); margin: 0; }
     .hero-phones { min-height: 0; }
-    .hero-twist-wrap { width: min(440px, 100vw); margin-top: -10px; }
+    .scrolly { height: 300vh; margin-top: -90px; }
+    .scrolly-caps { bottom: 14vh; }
     .stats { gap: 28px; }
     .bento { grid-template-columns: 1fr; }
     .tile-wide { grid-column: span 1; }
@@ -399,12 +418,20 @@
       </div>
       <p class="hero-trust">Free while in preview &nbsp;·&nbsp; No account &nbsp;·&nbsp; No ads &nbsp;·&nbsp; Your records stay yours</p>
 
-      <div class="hero-phones">
-        <div class="hero-twist-wrap">
-          <video class="hero-twist" muted loop playsinline autoplay preload="auto" poster="assets/img/hero/hero-twist-poster.png" width="1080" height="1080" aria-label="The Tallied Today screen on an iPhone, slowly turning"></video>
+    </div>
+
+    <section class="scrolly" aria-label="The Today screen, up close">
+      <div class="scrolly-pin">
+        <canvas class="scrolly-canvas" role="img" aria-label="An iPhone showing Tallied&rsquo;s Today screen; the camera moves in from the whole phone to the week&rsquo;s green checks"></canvas>
+        <div class="scrolly-caps">
+          <div class="scrolly-cap" data-from="0" data-to="0.3"><h3>One look. Everyone&rsquo;s day.</h3><p>Today shows what&rsquo;s answered, what&rsquo;s late and who still owes you a reply.</p></div>
+          <div class="scrolly-cap" data-from="0.36" data-to="0.64"><h3>4 of 11, at a glance.</h3><p>Tallied keeps the count, so nobody has to.</p></div>
+          <div class="scrolly-cap" data-from="0.72" data-to="1.01"><h3>Every day, accounted for.</h3><p>Seven days of checks, and the one still open.</p></div>
         </div>
       </div>
+    </section>
 
+    <div class="wrap">
       <div class="stats">
         <div class="stat"><div class="label">Answered</div><div class="value"><b>14</b> of 16</div></div>
         <div class="stat"><div class="label">Streak</div><div class="value"><b>9</b> days</div></div>
@@ -684,14 +711,60 @@
 
 <script src="shader.js"></script>
 <script>
-  // Safari (and every iOS browser) plays the HEVC file with its transparency;
-  // the others get WebM, which carries transparency there.
+  // Scroll hero: draws frame N of an AwesomePost camera move as the section scrolls past.
   (function () {
-    var v = document.querySelector('.hero-twist'); if (!v) return;
-    var apple = /Apple/.test(navigator.vendor || '');
-    v.src = 'assets/img/hero/hero-twist.' + (apple ? 'mov' : 'webm');
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { v.removeAttribute('autoplay'); v.pause(); }
-    else { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+    var sec = document.querySelector('.scrolly'); if (!sec) return;
+    var cv = sec.querySelector('canvas'), ctx = cv.getContext('2d');
+    var caps = [].slice.call(sec.querySelectorAll('.scrolly-cap')), pin = sec.querySelector('.scrolly-pin');
+    var N = 120, sets = {}, kind = null, shown = -1, target = 0, cur = 0, raf = 0;
+    function pick() { return innerWidth / innerHeight < 0.9 ? 'tall' : 'wide'; }
+    function load(k) {
+      if (sets[k]) return sets[k];
+      var list = sets[k] = new Array(N);
+      function get(i) { var im = new Image(); im.decoding = 'async'; im.src = 'assets/img/scroll/' + k + '/' + String(i).padStart(3, '0') + '.webp';
+        im.onload = function () { if (k === kind && Math.abs(i - Math.round(cur)) < 2) { shown = -1; draw(); } }; list[i] = im; }
+      get(0); // first frame now, the rest in order
+      setTimeout(function () { for (var i = 1; i < N; i++) get(i); }, 60);
+      return list;
+    }
+    function size() {
+      var dpr = Math.min(devicePixelRatio || 1, 2), w = cv.clientWidth, h = cv.clientHeight;
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+      var k = pick(); if (k !== kind) { kind = k; load(k); }
+      shown = -1; draw();
+    }
+    function frame(i) { // nearest loaded frame
+      var list = sets[kind];
+      for (var d = 0; d < N; d++) { var a = list[i - d], b = list[i + d];
+        if (a && a.complete && a.naturalWidth) return a; if (b && b.complete && b.naturalWidth) return b; }
+      return null;
+    }
+    function draw() {
+      var i = Math.max(0, Math.min(N - 1, Math.round(cur)));
+      var im = frame(i); if (!im || (i === shown && im === draw.last)) return;
+      var W = cv.width, H = cv.height, s = Math.max(W / im.naturalWidth, H / im.naturalHeight);
+      var w = im.naturalWidth * s, h = im.naturalHeight * s;
+      ctx.drawImage(im, (W - w) / 2, (H - h) / 2, w, h); shown = i; draw.last = im;
+    }
+    function progress() {
+      var r = sec.getBoundingClientRect(), run = sec.offsetHeight - innerHeight;
+      return Math.max(0, Math.min(1, -r.top / run));
+    }
+    function tick() {
+      cur += (target - cur) * 0.18;
+      if (Math.abs(target - cur) < 0.02) cur = target;
+      draw();
+      raf = cur !== target ? requestAnimationFrame(tick) : 0;
+    }
+    function onScroll() {
+      var p = progress(); target = p * (N - 1);
+      var any = false; caps.forEach(function (c) { var on = p > 0.015 && p >= +c.dataset.from && p < +c.dataset.to; any = any || on; c.classList.toggle('on', on); });
+      pin.classList.toggle('capped', any);
+      if (!raf) raf = requestAnimationFrame(tick);
+    }
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', function () { size(); onScroll(); });
+    size(); onScroll();
   })();
 </script>
 <script src="faq.js"></script>
