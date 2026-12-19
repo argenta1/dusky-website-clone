@@ -8,13 +8,22 @@
 <link rel="stylesheet" href="fonts.css">
 <style>
   :root {
-    --bg: #0F0D0B; --bg-raise: #161210; --ink: #F3EFE7; --ink-dim: #8E8983;
-    --ink-faint: rgba(243,239,231,0.55); --amber: #DEA97D; --peach: #E9B78C;
-    --hairline: rgba(243,239,231,0.12); --font: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --bg: #040B0B; --ink: #F9FEFF; --ink-dim: rgba(249,254,255,0.62);
+    --ink-faint: rgba(249,254,255,0.55); --accent: #6CCB5F;
+    --hairline: rgba(255,255,255,0.10); --font: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { background: var(--bg); color: var(--ink); font-family: var(--font); line-height: 1.65; -webkit-font-smoothing: antialiased; }
-  a { color: var(--peach); }
+  html { background: var(--bg); }
+  /* FrostBackdrop: base + two wide soft #1C5F51 glows, fixed behind content */
+  body::before {
+    content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(circle 70vw at 5% 45%, rgba(28, 95, 81, 0.45) 0%, rgba(28, 95, 81, 0.16) 46%, rgba(28, 95, 81, 0) 72%),
+      radial-gradient(circle 70vw at 95% 80%, rgba(28, 95, 81, 0.40) 0%, rgba(28, 95, 81, 0.14) 46%, rgba(28, 95, 81, 0) 72%);
+  }
+  body { color: var(--ink); font-family: var(--font); line-height: 1.65; -webkit-font-smoothing: antialiased; }
+  a { color: var(--accent); }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   .wrap { max-width: 720px; margin: 0 auto; padding: 0 24px; }
   .topbar { border-bottom: 1px solid var(--hairline); padding: 16px 0; }
   .topbar .wrap { display: flex; align-items: center; gap: 12px; max-width: 1120px; }
@@ -30,7 +39,7 @@
   ul { margin: 0 0 16px 22px; }
   li { margin-bottom: 7px; }
   strong { color: var(--ink); font-weight: 500; }
-  .slot { color: var(--peach); background: rgba(222,169,125,0.12); border-radius: 4px; padding: 0 4px; }
+  .slot { color: var(--accent); background: rgba(108,203,95,0.12); border-radius: 4px; padding: 0 4px; }
   .foot { border-top: 1px solid var(--hairline); margin-top: 56px; padding: 28px 0 44px; font-size: 13px; color: var(--ink-faint); }
   .foot a { color: var(--ink-dim); text-decoration: none; margin-right: 18px; }
   .foot a:hover { color: var(--ink); }
