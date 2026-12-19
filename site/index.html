@@ -342,7 +342,7 @@
   /* AwesomePost media (2026-12-18) */
   .tile[data-media] { display: flex; flex-direction: column; }
   .tile-media { position: relative; margin: 4px 26px 26px; border-radius: 18px; overflow: hidden; background: #061110; aspect-ratio: 4 / 5; max-height: 420px; }
-  .tile-media video, .tile-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .tile-media video, .tile-media img, .tile-media .video-fallback { width: 100%; height: 100%; object-fit: cover; display: block; }
   .tile-wide[data-media] { display: grid; grid-template-columns: 1.05fr 0.95fr; align-items: center; }
   .tile-wide[data-media] .tile-media { margin: 26px 26px 26px 0; }
   .gallery { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
@@ -441,7 +441,7 @@
             <h3>Answer once. It&rsquo;s kept forever.</h3>
             <p>At 6:30 Tallied asks the question you actually care about. One tap saves it — time-stamped, editable, and never lost in a text thread again.</p>
           </div>
-          <figure class="tile-media"><video src="assets/media/today-depth.mp4" poster="assets/media/today-depth-poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Answering Fed Biscuit? on Today, the counts update"></video></figure>
+          <figure class="tile-media"><video poster="assets/media/today-depth-poster.jpg" autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-label="Answering Fed Biscuit? on Today, the counts update" data-mp4="assets/media/today-depth.mp4"><source src="assets/media/today-depth.webm" type='video/webm; codecs="av01.0.05M.08"'><source src="assets/media/today-depth.mp4" type="video/mp4"></video></figure>
         </article>
 
         <article class="tile" data-media>
@@ -452,7 +452,7 @@
             <h3>It chases, so you don&rsquo;t</h3>
             <p>Quiet hours, snooze and one morning briefing instead of drip alerts. You decide how hard Tallied follows up — gently, or harder on the day it matters.</p>
           </div>
-          <figure class="tile-media"><video src="assets/media/snooze-depth.mp4" poster="assets/media/snooze-depth-poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Snoozing a late question until tonight, then undoing it"></video></figure>
+          <figure class="tile-media"><video poster="assets/media/snooze-depth-poster.jpg" autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-label="Snoozing a late question until tonight, then undoing it" data-mp4="assets/media/snooze-depth.mp4"><source src="assets/media/snooze-depth.webm" type='video/webm; codecs="av01.0.05M.08"'><source src="assets/media/snooze-depth.mp4" type="video/mp4"></video></figure>
         </article>
 
         <article class="tile" data-media>
@@ -463,7 +463,7 @@
             <h3>On a date, not every day</h3>
             <p>Bills, rent, renewals — &ldquo;the 28th of every month&rdquo;. Tallied chases on the day you choose, then stays quiet until the next one.</p>
           </div>
-          <figure class="tile-media"><video src="assets/media/wizard-depth.mp4" poster="assets/media/wizard-depth-poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Setting up Pay the electric bill on the 28th"></video></figure>
+          <figure class="tile-media"><video poster="assets/media/wizard-depth-poster.jpg" autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-label="Setting up Pay the electric bill on the 28th" data-mp4="assets/media/wizard-depth.mp4"><source src="assets/media/wizard-depth.webm" type='video/webm; codecs="av01.0.05M.08"'><source src="assets/media/wizard-depth.mp4" type="video/mp4"></video></figure>
         </article>
 
         <article class="tile" data-media>
@@ -485,7 +485,7 @@
             <h3>At a glance, honestly</h3>
             <p>Day-by-day dots, real gaps and streaks that mean something. Tap any day to see the actual answers behind it — never a mystery total.</p>
           </div>
-          <figure class="tile-media"><video src="assets/media/rotate-today.mp4" poster="assets/media/rotate-today-poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Today at a glance: 4 of 9 answered and a week of ticks"></video></figure>
+          <figure class="tile-media"><video poster="assets/media/rotate-today-poster.jpg" autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-label="Today at a glance: 4 of 9 answered and a week of ticks" data-mp4="assets/media/rotate-today.mp4"><source src="assets/media/rotate-today.webm" type='video/webm; codecs="av01.0.05M.08"'><source src="assets/media/rotate-today.mp4" type="video/mp4"></video></figure>
         </article>
 
         <article class="tile tile-wide" data-media>
@@ -496,7 +496,7 @@
             <h3>Share only what matters</h3>
             <p>Hand the doctor one page: pick the person, the dates, the record. Household members see what you choose — and nothing else.</p>
           </div>
-          <figure class="tile-media"><video src="assets/media/turns-depth.mp4" poster="assets/media/turns-depth-poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Taking turns: take my turn, then pass this week to Alex"></video></figure>
+          <figure class="tile-media"><video poster="assets/media/turns-depth-poster.jpg" autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-label="Taking turns: take my turn, then pass this week to Alex" data-mp4="assets/media/turns-depth.mp4"><source src="assets/media/turns-depth.webm" type='video/webm; codecs="av01.0.05M.08"'><source src="assets/media/turns-depth.mp4" type="video/mp4"></video></figure>
         </article>
 
         <article class="tile" data-media>
@@ -689,10 +689,41 @@
 <script src="shader.js"></script>
 <script src="faq.js"></script>
 <script>
-  // Respect reduced motion: no autoplaying video.
-  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    document.querySelectorAll('.tile-media video').forEach(v => { v.removeAttribute('autoplay'); v.pause(); });
-  }
+  // Tile videos play by themselves: start in view, pause out of view.
+  // If the browser refuses autoplay (iPhone Low Power Mode), Safari still
+  // animates an MP4 inside an <img>, so swap to that; elsewhere, start on
+  // the first tap or scroll.
+  (function () {
+    var vids = Array.prototype.slice.call(document.querySelectorAll('.tile-media video'));
+    var isSafari = /^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent);
+    function fallback(v) {
+      if (!isSafari || !v.isConnected) return false;
+      var img = new Image();
+      img.src = v.dataset.mp4; img.alt = v.getAttribute('aria-label') || '';
+      img.className = 'video-fallback'; img.decoding = 'async';
+      v.replaceWith(img); return true;
+    }
+    function tryPlay(v) {
+      v.muted = true; v.playsInline = true;
+      var p = v.play();
+      if (p && p.catch) p.catch(function () {
+        if (!fallback(v)) {
+          var kick = function () { v.play().catch(function () {}); };
+          ['touchstart', 'click', 'scroll', 'keydown'].forEach(function (e) {
+            window.addEventListener(e, kick, { once: true, passive: true });
+          });
+        }
+      });
+    }
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) tryPlay(e.target); else if (!e.target.paused) e.target.pause();
+        });
+      }, { threshold: 0.15 });
+      vids.forEach(function (v) { io.observe(v); });
+    } else { vids.forEach(tryPlay); }
+  })();
 </script>
 </body>
 </html>
