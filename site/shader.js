@@ -1,5 +1,6 @@
-// Dusky clone — WebGL "Wave Gradient" shader port (Framer component, GLSL ES 3.0)
-// Renders each [data-framer-component-type="Shader"] as an animated canvas.
+// Tallied — WebGL "Wave Gradient" shader port (Framer component, GLSL ES 3.0)
+// Renders each [data-shader] element as an animated canvas.
+// Engine unchanged from the Dusky clone; palette + configs re-skinned to the Tallied brand.
 (() => {
   'use strict';
 
@@ -140,40 +141,34 @@ void main() {
 }
 `;
 
-  // Per-instance configs, in DOM order of [data-framer-component-type="Shader"].
-  // Colors parsed from the page chunk's uniforms; seeds/speeds extracted per instance.
-  const BLUE = ['rgb(11, 27, 46)', 'rgb(47, 98, 153)', 'rgb(20, 20, 20)', 'rgb(11, 27, 46)'];
-  const INDIGO = ['rgb(20, 28, 58)', 'rgb(62, 84, 168)', 'rgb(20, 20, 20)', 'rgb(20, 28, 58)'];
-  const TEAL = ['rgb(15, 58, 69)', 'rgb(37, 116, 136)', 'rgb(20, 20, 20)', 'rgb(15, 58, 69)'];
-  const SLATE = ['rgb(27, 42, 64)', 'rgb(69, 100, 138)', 'rgb(20, 20, 20)', 'rgb(27, 42, 64)'];
-  const VIOLET = ['rgb(36, 30, 79)', 'rgb(80, 73, 160)', 'rgb(20, 20, 20)', 'rgb(36, 30, 79)'];
+  // Per-instance configs, in DOM order of [data-shader] elements.
+  // Tallied brand palette — warm near-black grounds with amber/peach glows.
+  // Structure per Dusky original: [deep base, glow, dark, base].
+  const EMBER = ['rgb(15, 13, 11)', 'rgb(200, 152, 110)', 'rgb(20, 17, 14)', 'rgb(15, 13, 11)'];
+  const SAND  = ['rgb(17, 15, 12)', 'rgb(214, 170, 130)', 'rgb(22, 19, 16)', 'rgb(17, 15, 12)'];
+  const CLAY  = ['rgb(18, 14, 12)', 'rgb(180, 115, 80)', 'rgb(23, 18, 15)', 'rgb(18, 14, 12)'];
+  const UMBER = ['rgb(16, 13, 11)', 'rgb(160, 112, 76)', 'rgb(21, 17, 14)', 'rgb(16, 13, 11)'];
 
-  // Order matches DOM order of the 15 Shader components.
-  // Colors/seeds/speeds extracted per-instance from page_chunk.mjs uniforms.
+  // Order matches DOM order of the 10 [data-shader] elements.
   const CONFIGS = [
-    { colors: BLUE, seed: 22, speed: 0.15 },   // #1 Screen — Insights (hero)
-    { colors: INDIGO, seed: 40, speed: 0.15 }, // #2 Screen — Session (hero)
-    { colors: TEAL, seed: 12, speed: 0.15 },   // #3 Screen — Today (hero)
-    { colors: BLUE, seed: 12, speed: 0.15 },   // #4 Tile — Plan
-    { colors: SLATE, seed: 40, speed: 0.15 },  // #5 Tile — Focus
-    { colors: TEAL, seed: 70, speed: 0.15 },   // #6 Tile — Habits
-    { colors: SLATE, seed: 22, speed: 0.15 },  // #7 Tile — Shield
-    { colors: INDIGO, seed: 55, speed: 0.15 }, // #8 Tile — Sleep
-    { colors: INDIGO, seed: 40, speed: 0.15 }, // #9 Row — Visual
-    { colors: VIOLET, seed: 55, speed: 0.15 }, // #10 Title — Visual
-    { colors: VIOLET, seed: 44, speed: 0.12 }, // #11 Plan — Free
-    { colors: SLATE, seed: 18, speed: 0.12 },  // #12 Plan — Pro
-    { colors: BLUE, seed: 44, speed: 0.12 },   // #13 Plan — Lifetime
-    { colors: BLUE, seed: 78, speed: 0.15 },   // #14 CTA — Card
-    { colors: BLUE, seed: 12, speed: 0.15 },   // #15 CTA — Phone (Screen — Today)
+    { colors: SAND,  seed: 22, speed: 0.15 },  // #1 Hero — phone left
+    { colors: EMBER, seed: 40, speed: 0.15 },  // #2 Hero — phone center
+    { colors: CLAY,  seed: 12, speed: 0.15 },  // #3 Hero — phone right
+    { colors: EMBER, seed: 44, speed: 0.12 },  // #4 Tile — One tap
+    { colors: SAND,  seed: 18, speed: 0.12 },  // #5 Tile — Follow up
+    { colors: UMBER, seed: 55, speed: 0.12 },  // #6 Tile — On a date
+    { colors: CLAY,  seed: 40, speed: 0.12 },  // #7 Tile — Say it once
+    { colors: EMBER, seed: 70, speed: 0.12 },  // #8 Tile — Your week
+    { colors: SAND,  seed: 22, speed: 0.12 },  // #9 Tile — Share
+    { colors: UMBER, seed: 62, speed: 0.12 },  // #10 Tile — Privacy
+    { colors: EMBER, seed: 78, speed: 0.15 },  // #11 CTA — card
   ];
 
-  // Framer only renders the canvas while the element intersects the viewport;
-  // otherwise it shows the pre-rendered fallbackImage (assets/shaders/<name>-base.png).
+  // Off-screen placeholder names (kept for reference; the engine shows nothing
+  // while a shader is off-screen, matching the hydrated Framer behavior).
   const FALLBACKS = [
-    'insights-phone', 'session-phone', 'today-phone-hero', 'tile-plan', 'tile-focus',
-    'tile-habits', 'tile-shield', 'tile-sleep', 'row-visual', 'title-visual',
-    'plan-free', 'plan-pro', 'plan-lifetime', 'cta-card', 'cta-phone',
+    'hero-phone-left', 'hero-phone-center', 'hero-phone-right', 'tile-tap', 'tile-chase',
+    'tile-date', 'tile-wizard', 'tile-week', 'tile-share', 'tile-privacy', 'cta-card',
   ];
 
   const COMMON = {
@@ -342,21 +337,21 @@ void main() {
   // hidden-* classes (Framer responsive visibility). A hidden shader's container has
   // display:none at the current breakpoint, so clientWidth/Height are 0 — skip it.
   function isHidden(el) {
-    const container = el.closest('[data-framer-name="Glow"]') || el;
+    const container = el.closest('.glow') || el;
     return container.clientWidth === 0 || container.clientHeight === 0;
   }
 
   function initAll() {
-    const shaders = Array.from(document.querySelectorAll('[data-framer-component-type="Shader"]'));
+    const shaders = Array.from(document.querySelectorAll('[data-shader]'));
     let vi = 0;
     shaders.forEach((el) => {
-      if (el.dataset.duskyShader) return;
-      el.dataset.duskyShader = '1';
+      if (el.dataset.talliedShader) return;
+      el.dataset.talliedShader = '1';
       if (isHidden(el)) return; // leave SSR fallback image visible
       const cfg = CONFIGS[vi] || CONFIGS[0];
       const fb = FALLBACKS[vi] || FALLBACKS[0];
       vi++;
-      try { const s = new WaveShader(el, cfg, fb); window.__duskyShaders = window.__duskyShaders || []; window.__duskyShaders.push(s); } catch (e) { console.error('shader init failed', e); }
+      try { const s = new WaveShader(el, cfg, fb); window.__talliedShaders = window.__talliedShaders || []; window.__talliedShaders.push(s); } catch (e) { console.error('shader init failed', e); }
     });
   }
 
